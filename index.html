@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#8f1d16">
+<title>Café Bonna — Catch the Fries!</title>
+<style>
+:root{--red:#941f18;--deep:#24130f;--cream:#fff2d8;--yellow:#ffc447;--orange:#f28b25}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#24130f;color:var(--cream)}
+body{display:flex;justify-content:center;align-items:center;padding:14px}
+.game-shell{width:min(100%,480px);background:linear-gradient(160deg,#a9271d 0%,#681710 100%);border:2px solid #e8a83e;border-radius:26px;padding:16px;box-shadow:0 18px 60px #0009;overflow:hidden;position:relative}
+.brand{text-align:center;font-weight:900;letter-spacing:3px;font-size:clamp(24px,7vw,34px);color:#fff7e7;text-shadow:0 3px 0 #4d110c}
+.tagline{text-align:center;font-size:10px;letter-spacing:1.7px;color:#ffd989;margin-top:3px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 9px;font-weight:800;font-size:13px}
+.pill{background:#351712;border:1px solid #e6a23a;border-radius:30px;padding:8px 12px;color:#ffd56f}
+.stage{position:relative;border:2px solid #f6bd54;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 15%,#70341f 0,#351912 68%,#21100d 100%);height:min(64vh,500px);min-height:350px;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#1d0e0bdc;z-index:2}
+.overlay.hidden{display:none}
+.big{font-size:clamp(28px,8vw,40px);font-weight:1000;line-height:1;color:#ffd05b;text-shadow:0 3px 0 #8b3218;margin:0 0 12px}
+.sub{font-size:15px;line-height:1.45;color:#fff3dc;max-width:300px}
+.btn{border:0;border-radius:999px;background:linear-gradient(#ffda71,#f5a82c);color:#42160f;font-size:16px;font-weight:1000;letter-spacing:.5px;padding:14px 24px;margin-top:20px;box-shadow:0 5px 0 #a84d18;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a84d18}
+.controls{display:flex;gap:10px;justify-content:center;margin:12px 0 2px}
+.control{flex:1;max-width:140px;border:1px solid #e9ad4a;border-radius:12px;background:#3b1a13;color:#ffe3a4;font-size:23px;font-weight:900;padding:9px;touch-action:none}
+.note{text-align:center;color:#f5d6a1;font-size:11px;line-height:1.45;margin:10px 8px 2px}
+.win-card{background:#fff0cf;color:#40170f;border-radius:18px;padding:18px;width:100%;border:3px solid #ffc64f}
+.win-card .big{color:#a32219;text-shadow:none;font-size:32px}
+.prize{font-size:22px;font-weight:1000;color:#9b2118;margin:8px 0}
+.steps{font-size:13px;line-height:1.55;text-align:left;margin:12px 0}
+.insta{display:inline-block;color:#8e1d17;font-weight:900;text-decoration:none;border-bottom:2px solid #e9a632;padding-bottom:2px}
+.footer{text-align:center;color:#ffd98b;font-size:10px;letter-spacing:1.4px;margin-top:13px}
+@media(min-width:520px){body{padding:24px}.stage{height:480px}}
+</style>
+</head>
+<body>
+<main class="game-shell">
+  <div class="brand">CAFÉ BONNA</div>
+  <div class="tagline">THE PLEASURE OF EVERY FLAVOUR</div>
+  <div class="topline"><span class="pill">🍟 CATCH THE FRIES</span><span class="pill">CAUGHT: <b id="score">0</b> / 5</span></div>
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="Catch falling fries game"></canvas>
+    <section class="overlay" id="start">
+      <p class="big">READY, FRY, CATCH!</p>
+      <p class="sub">Move your tray and catch <b>5 Peri Peri Fries</b> before the timer runs out.</p>
+      <button class="btn" id="startBtn">START GAME</button>
+      <p class="sub" style="font-size:12px;margin-top:15px">Move with ◀ ▶ buttons or drag your finger.</p>
+    </section>
+    <section class="overlay hidden" id="win">
+      <div class="win-card">
+        <p class="big">YOU CAUGHT THEM ALL!</p>
+        <div class="prize">FREE PERI PERI FRIES 🍟</div>
+        <p style="font-size:13px;font-weight:800;margin:4px 0">ON YOUR NEXT ORDER</p>
+        <div class="steps">
+          <b>HOW TO CLAIM:</b><br>
+          1. Take a screenshot of this winning screen.<br>
+          2. Follow <a class="insta" href="https://www.instagram.com/cafebonna/" target="_blank" rel="noopener">@cafebonna</a> on Instagram.<br>
+          3. Send us your screenshot by Facebook message or WhatsApp.<br>
+          4. Show the screenshot when placing your next order.
+        </div>
+        <p style="font-size:11px;margin:8px 0">One redemption per winning screenshot. Valid with your next paid order. Subject to availability.</p>
+        <button class="btn" id="againBtn">PLAY AGAIN</button>
+      </div>
+    </section>
+    <section class="overlay hidden" id="lose">
+      <p class="big">SO CLOSE!</p>
+      <p class="sub">You caught <b id="finalScore">0</b> fries. Give it another go!</p>
+      <button class="btn" id="retryBtn">TRY AGAIN</button>
+    </section>
+  </div>
+  <div class="controls"><button class="control" id="left" aria-label="Move left">◀</button><button class="control" id="right" aria-label="Move right">▶</button></div>
+  <p class="note">TIP: Catch the falling fries in your tray. You have 30 seconds!</p>
+  <div class="footer">CAFÉ BONNA · WEEKEND CLOUD CAFE</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const scoreEl=document.getElementById('score'),start=document.getElementById('start'),win=document.getElementById('win'),lose=document.getElementById('lose');
+let W=0,H=0,score=0,time=30,running=false,last=0,spawn=0,fries=[],keys={left:false,right:false},tray={x:0,w:100,h:26},raf=0;
+function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);tray.w=Math.min(105,W*.29);tray.x=Math.max(0,Math.min(W-tray.w,tray.x||W/2-tray.w/2));}
+new ResizeObserver(resize).observe(stage);resize();
+function drawFries(f){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.fillStyle='#f7b53c';ctx.strokeStyle='#a64c16';ctx.lineWidth=1.2;for(let i=0;i<4;i++){ctx.beginPath();ctx.roundRect(-13+i*7,-17+(i%2)*2,6,25,3);ctx.fill();ctx.stroke();}ctx.fillStyle='#d94a24';ctx.beginPath();ctx.arc(2,7,2,0,Math.PI*2);ctx.fill();ctx.restore();}
+function drawTray(){const y=H-49;ctx.save();ctx.translate(tray.x,y);ctx.fillStyle='#f4bd48';ctx.strokeStyle='#fff0bd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(tray.w,0);ctx.lineTo(tray.w-9,25);ctx.lineTo(9,25);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#a32319';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('BONNA',tray.w/2,16);ctx.restore();}
+function draw(){ctx.clearRect(0,0,W,H);ctx.strokeStyle='rgba(255,213,132,.12)';for(let x=20;x<W;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}fries.forEach(drawFries);drawTray();if(running){ctx.fillStyle='#ffe3a1';ctx.font='bold 14px Arial';ctx.textAlign='left';ctx.fillText('TIME: '+time+'s',12,24);}}
+function reset(){score=0;time=30;spawn=0;fries=[];tray.x=W/2-tray.w/2;scoreEl.textContent='0';}
+function show(el){[start,win,lose].forEach(x=>x.classList.add('hidden'));el.classList.remove('hidden');}
+function end(won){running=false;cancelAnimationFrame(raf);if(won)show(win);else{document.getElementById('finalScore').textContent=score;show(lose);}}
+function loop(ts){if(!running)return;const dt=Math.min((ts-last)/1000,.04);last=ts;time=Math.max(0,Math.ceil(time-dt));spawn+=dt;if(spawn>.72){spawn=0;fries.push({x:22+Math.random()*(W-44),y:-20,rot:(Math.random()-.5)*.4,speed:150+Math.random()*65});}
+if(keys.left)tray.x-=260*dt;if(keys.right)tray.x+=260*dt;tray.x=Math.max(0,Math.min(W-tray.w,tray.x));
+for(let i=fries.length-1;i>=0;i--){const f=fries[i];f.y+=f.speed*dt;f.rot+=dt*.25;if(f.y>H-75&&f.y<H-35&&f.x>tray.x-5&&f.x<tray.x+tray.w+5){fries.splice(i,1);score++;scoreEl.textContent=score;if(score>=5){draw();end(true);return;}}else if(f.y>H+25)fries.splice(i,1);}
+draw();if(time<=0){end(false);return;}raf=requestAnimationFrame(loop);}
+function startGame(){cancelAnimationFrame(raf);reset();start.classList.add('hidden');win.classList.add('hidden');lose.classList.add('hidden');running=true;last=performance.now();raf=requestAnimationFrame(loop);}
+document.getElementById('startBtn').onclick=startGame;document.getElementById('againBtn').onclick=startGame;document.getElementById('retryBtn').onclick=startGame;
+function hold(id,dir){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false));}
+hold('left','left');hold('right','right');
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false;});
+let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;move(e)});canvas.addEventListener('pointermove',e=>{if(dragging)move(e)});window.addEventListener('pointerup',()=>dragging=false);
+function move(e){const r=canvas.getBoundingClientRect();tray.x=e.clientX-r.left-tray.w/2;tray.x=Math.max(0,Math.min(W-tray.w,tray.x));}
+draw();
+})();
+</script>
+</body>
+</html>
